@@ -1,7 +1,7 @@
 """
 Console UI (frontend): reads commands, calls the game service, prints the board.
 """
-from game_service import GameService, GameError, PLAYING, WON, LOST
+from src.services.game_service import GameService, GameError, PLAYING, WON, LOST
 
 
 class CLI:

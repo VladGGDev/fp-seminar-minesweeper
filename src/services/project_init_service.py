@@ -14,9 +14,9 @@ class ProjectInitServices:
     def run(self) -> None:
         ui = self.get_ui_type()
         if ui == "cli":
-            raise NotImplementedError()
-        elif ui == "gui":
             CLI().run_ui()
+        elif ui == "gui":
+            raise NotImplementedError()
         else:
             raise PropertiesFileError("Ui type has an incorrect value")
         

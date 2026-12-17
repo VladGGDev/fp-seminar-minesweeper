@@ -24,5 +24,10 @@ class GUI:
         pass
 
 
+    def place_mines(self):
+        while len(self.mine_positions) < self.mines:
+            r = random.randint(0, self.rows - 1)
+            c = random.randint(0, self.col - 1)
+            self.mine_positions.add((r, c))
 
 

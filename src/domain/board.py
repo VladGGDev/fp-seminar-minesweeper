@@ -3,6 +3,8 @@ Board / cell entities: size, mine positions, revealed and flagged cells, game st
 """
 import random
 
+from src.domain.validators import validate_cell
+
 
 class Board:
     MINE = "*"
@@ -90,13 +92,4 @@ class Board:
         return [row[:] for row in self._cells]
 
     def _check_coordinates(self, row, col):
-        if not (
-            isinstance(row, int)
-            and isinstance(col, int)
-            and 0 <= row < self.rows
-            and 0 <= col < self.cols
-        ):
-            raise ValueError(
-                f"Cell ({row}, {col}) is outside the "
-                f"{self.rows}x{self.cols} board."
-            )
+        validate_cell(self.rows, self.cols, row, col)

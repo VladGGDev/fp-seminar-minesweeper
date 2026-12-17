@@ -19,6 +19,13 @@ python main.py console
 python main.py gui
 ```
 
+`settings.properties`:
+```
+ui = cli                 # cli (or console) | gui
+repository = memory      # memory | binary
+game_file = game.pickle  # binary only, relative to settings.properties
+```
+
 ## Tests
 ```
 python -m unittest discover -s tests -t . -v

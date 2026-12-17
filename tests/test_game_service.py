@@ -1,8 +1,13 @@
 """
 Unit tests for src/services.
 """
+import os
 import random
+import tempfile
 import unittest
+
+from src.domain.exceptions import PropertiesFileError
+from src.services.project_init_service import ProjectInitServices
 
 from src.services.game_service import (EMPTY, FLAG, HIDDEN, LOST, MINE, PLAYING, WON, GameOverError,
                                        GameService, InvalidMoveError)
@@ -83,8 +88,10 @@ class TestMoves(unittest.TestCase):
 
     def test_out_of_board(self):
         for row, col in ((-1, 0), (3, 0), (0, 3), ("a", 0)):
-            with self.assertRaises(InvalidMoveError):
-                self.service.reveal(row, col)
+            for move in (self.service.reveal, self.service.toggle_flag, self.service.cell_view,
+                         self.service.adjacent_mines):
+                with self.assertRaises(InvalidMoveError):
+                    move(row, col)
 
 
 class TestFirstClickAndRepository(unittest.TestCase):
@@ -103,6 +110,31 @@ class TestFirstClickAndRepository(unittest.TestCase):
         other = GameService(repo)
         self.assertTrue(other.load_game())
         self.assertEqual(other.board_view(), service.board_view())
+
+
+class TestProjectInit(unittest.TestCase):
+    def _init(self, text):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = os.path.join(folder.name, "settings.properties")
+        with open(path, "w") as f:
+            f.write(text)
+        return ProjectInitServices(path), folder.name
+
+    def test_ui_type(self):
+        init, _ = self._init("ui = console\n")
+        self.assertEqual(init.get_ui_type(), "cli")
+        self.assertEqual(init.get_ui_type("gui"), "gui")
+        for text, override in (("ui = web\n", None), ("", None), ("ui = cli\n", "web")):
+            init, _ = self._init(text)
+            with self.assertRaises(PropertiesFileError):
+                init.get_ui_type(override)
+
+    def test_service_saves_next_to_settings(self):
+        init, folder = self._init("ui = cli\nrepository = binary\ngame_file = game.pickle\n")
+        init.build_service().new_game(3, 3, 1)
+        self.assertTrue(os.path.exists(os.path.join(folder, "game.pickle")))
+        self.assertTrue(init.build_service().load_game())
 
 
 if __name__ == "__main__":

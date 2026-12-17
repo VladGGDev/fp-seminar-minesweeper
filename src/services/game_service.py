@@ -4,21 +4,12 @@ Game rules: new game, reveal (with flood fill), flag, win / lose. The UIs talk o
 import random
 from collections import deque
 
+# exceptions and limits are re-exported here so the UIs only need to import this module
+from src.domain.exceptions import GameError, GameOverError, InvalidMoveError, RepositoryError  # noqa: F401
+from src.domain.validators import MAX_SIZE, MIN_SIZE, validate_board, validate_cell  # noqa: F401
+
 PLAYING, WON, LOST = "playing", "won", "lost"
 HIDDEN, FLAG, MINE, EMPTY = "#", "F", "*", "."
-MIN_SIZE, MAX_SIZE = 2, 30
-
-
-class GameError(Exception):
-    """Base class for all game errors."""
-
-
-class InvalidMoveError(GameError):
-    """Bad board parameters or coordinates."""
-
-
-class GameOverError(GameError):
-    """A move was made after the game ended."""
 
 
 class GameService:
@@ -46,19 +37,8 @@ class GameService:
         :raises InvalidMoveError: size outside [MIN_SIZE, MAX_SIZE], or mine count not in [1, rows*cols - 1],
                                   or mine_positions outside the board / not matching mine_count
         """
-        errors = []
-        for name, value in (("rows", rows), ("cols", cols)):
-            if not isinstance(value, int) or not MIN_SIZE <= value <= MAX_SIZE:
-                errors.append(f"{name} must be an integer between {MIN_SIZE} and {MAX_SIZE}.")
-        if not errors and (not isinstance(mine_count, int) or not 1 <= mine_count <= rows * cols - 1):
-            errors.append(f"mines must be an integer between 1 and {rows * cols - 1}.")
-        if errors:
-            raise InvalidMoveError("\n".join(errors))
-        mines = None
-        if mine_positions is not None:
-            mines = set(mine_positions)
-            if len(mines) != mine_count or not all(0 <= r < rows and 0 <= c < cols for r, c in mines):
-                raise InvalidMoveError("mine_positions must be mine_count distinct cells on the board.")
+        validate_board(rows, cols, mine_count, mine_positions)
+        mines = set(mine_positions) if mine_positions is not None else None
         self._game = {"rows": rows, "cols": cols, "mine_count": mine_count, "mines": mines,
                       "revealed": set(), "flagged": set(), "status": PLAYING}
         self._save()
@@ -136,7 +116,9 @@ class GameService:
 
     def adjacent_mines(self, row, col):
         """Number of mines in the 8 cells around (row, col). 0 before mines are placed."""
-        mines = self._require_game()["mines"] or set()
+        game = self._require_game()
+        validate_cell(game["rows"], game["cols"], row, col)
+        mines = game["mines"] or set()
         return sum(n in mines for n in self._neighbours((row, col)))
 
     def cell_view(self, row, col):
@@ -145,6 +127,7 @@ class GameService:
         When the game is lost every mine is shown.
         """
         game = self._require_game()
+        validate_cell(game["rows"], game["cols"], row, col)
         cell = (row, col)
         if cell in game["revealed"] or (game["status"] == LOST and cell in game["mines"]):
             if cell in (game["mines"] or ()):
@@ -167,9 +150,7 @@ class GameService:
         game = self._require_game()
         if game["status"] != PLAYING:
             raise GameOverError(f"The game is over ({game['status']}).")
-        if not (isinstance(row, int) and isinstance(col, int)
-                and 0 <= row < game["rows"] and 0 <= col < game["cols"]):
-            raise InvalidMoveError(f"Cell ({row}, {col}) is outside the {game['rows']}x{game['cols']} board.")
+        validate_cell(game["rows"], game["cols"], row, col)
         return game
 
     def _neighbours(self, cell):

@@ -25,6 +25,12 @@ class CLI:
                     rows, cols, mines = self.DIFFICULTIES[choice]
                 elif choice == 3:
                     rows, cols, mines = self._read_custom_difficulty()
+                elif choice == 4:
+                    if self._service.load_game() and self._service.status == PLAYING:
+                        self._play()
+                    else:
+                        print("No unfinished saved game.")
+                    continue
                 else:
                     print("Invalid choice!")
                     continue
@@ -105,6 +111,7 @@ class CLI:
 1. Beginner (4x5, 3 mines)
 2. Advanced (8x10, 11 mines)
 3. Custom
+4. Continue saved game
 0. Exit
         """)
 

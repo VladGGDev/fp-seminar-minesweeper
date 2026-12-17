@@ -40,6 +40,5 @@ class ProjectInitServices:
             from src.ui.console import CLI
             CLI(self.build_service()).run_ui()
         else:
-            # shortcut: the GUI still has its own game logic, switch it to build_service() when it's rewritten
             from src.ui.gui import GUI
-            GUI().run()
+            GUI(self.build_service()).run()

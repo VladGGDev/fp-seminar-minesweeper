@@ -4,7 +4,7 @@ Console UI (frontend): reads commands, calls the game service, prints the board.
 from GAME import minesweeper
 
 
-class UI:
+class CLI:
     # choice: arguments passed to minesweeper()
     DIFFICULTIES = {
         1: (4, 5, 3),    # Beginner
@@ -62,5 +62,5 @@ class UI:
 
 
 if __name__ == '__main__':
-    ui = UI()
+    ui = CLI()
     ui.run_ui()

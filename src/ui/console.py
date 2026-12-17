@@ -15,6 +15,7 @@ class UI:
         self.__game = minesweeper(*self.DIFFICULTIES[1])
 
     def run_ui(self):
+        
         self._print_menu()
         choice = self._read_int("Your choice: ", "Invalid choice!")
 
@@ -22,8 +23,20 @@ class UI:
             print("Bye!")
         elif choice in self.DIFFICULTIES:
             self.__game = minesweeper(*self.DIFFICULTIES[choice])
+        elif choice == 3:
+            self.__game = minesweeper(*self._read_custom_difficulty())
             # TODO: call a play function which, until we have a winner,
             # displays the other board, reads the next move and makes it
+
+    def _read_custom_difficulty(self):
+        rows = self._read_int("Number of rows: ", "Enter an integer!")
+        cols = self._read_int("Number of columns: ", "Enter an integer!")
+        mines = self._read_int("Number of mines: ", "Enter an integer!")
+        if rows < 2 or cols < 2:
+            raise ValueError("The board must be at least 2x2!")
+        if mines < 1 or mines >= rows * cols:
+            raise ValueError("The number of mines must be between 1 and " + str(rows * cols - 1) + "!")
+        return rows, cols, mines
 
     def next_move_ui(self):
         print("Enter your next move!")
@@ -43,6 +56,7 @@ class UI:
         Choose the difficulty:
         1. Beginner
         2. Advanced
+        3. Custom
         0. Exit
         """)
 
